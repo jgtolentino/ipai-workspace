@@ -31,6 +31,18 @@ Built with Next.js, Supabase, and Apache ECharts, this platform replaces siloed 
 - ✅ Budget variance tracking
 - ✅ Supabase backend with PostgreSQL
 - ✅ AI endpoint scaffolding
+- ✅ **Finance Workspace** - Complete finance management module
+
+### Finance Workspace
+
+The Finance module provides comprehensive financial operations management for TBWA SMP:
+
+- **Finance Directory** - Team members with roles and contact information
+- **Logical Framework** - Goal → Outcomes → Objectives → Activities hierarchy
+- **BIR Filing Calendar** - Tax filing deadlines with approval workflows
+- **Monthly Task Matrix** - Task assignments with prep/review/approval tracking
+- **Workload Visualization** - ECharts bar charts showing team capacity
+- **Status Alerts** - Automatic overdue and upcoming filing notifications
 
 ### Coming Soon
 
@@ -82,6 +94,10 @@ Create a new Supabase project and apply the database schema:
 # Connect to your Supabase database
 psql "$DATABASE_URL" -f db/schema.sql
 psql "$DATABASE_URL" -f db/seed.sql
+
+# Apply Finance extension
+psql "$DATABASE_URL" -f db/finance_schema.sql
+psql "$DATABASE_URL" -f db/finance_seed.sql
 ```
 
 ### 3. Configure Environment
@@ -152,6 +168,7 @@ ipai-workspace/
 | `/`            | Workspace overview / landing page             |
 | `/dashboard`   | Portfolio dashboard with ECharts scatter plot |
 | `/projects`    | Projects list with budget tracking            |
+| `/finance`     | Finance workspace with BIR calendar & workload charts |
 
 ---
 
@@ -169,7 +186,16 @@ Core entities:
 - **resource_allocations** - Resource assignments to projects
 - **dashboard_configs** - Saved ECharts dashboard configurations
 
-View `db/schema.sql` for full schema details.
+Finance entities:
+
+- **finance_people** - Finance team directory with codes and roles
+- **finance_logical_framework** - Hierarchical goal/outcome/objective structure
+- **bir_forms** - BIR tax form definitions
+- **bir_filing_schedule** - Tax filing deadlines and approval workflow
+- **bir_process_steps** - BIR filing process workflow steps
+- **finance_monthly_tasks** - Monthly task assignments with workload tracking
+
+View `db/schema.sql` and `db/finance_schema.sql` for full schema details.
 
 ---
 
@@ -218,6 +244,43 @@ Summarizes text using AI gateway.
   "summary": "Brief summary..."
 }
 ```
+
+### Finance
+
+**GET** `/api/finance/people`
+
+Returns all finance team members.
+
+**Response:**
+```json
+{
+  "people": [
+    {
+      "id": "uuid",
+      "code": "CKVC",
+      "full_name": "Khalil Veracruz",
+      "email": "khalil.veracruz@omc.com",
+      "role": "Finance Director"
+    }
+  ]
+}
+```
+
+**GET** `/api/finance/bir-calendar`
+
+Returns BIR filing calendar with status indicators.
+
+**GET** `/api/finance/workload`
+
+Returns team workload aggregated by person (prep/review/approval days).
+
+**GET** `/api/finance/tasks`
+
+Returns all monthly finance tasks with assignments.
+
+**GET** `/api/finance/framework`
+
+Returns the logical framework hierarchy.
 
 ---
 

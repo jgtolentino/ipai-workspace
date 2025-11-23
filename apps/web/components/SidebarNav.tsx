@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 const navItems = [
   { href: "/", label: "Workspace" },
   { href: "/dashboard", label: "Portfolio Dashboard" },
-  { href: "/projects", label: "Projects" }
+  { href: "/projects", label: "Projects" },
+  { href: "/finance", label: "Finance" }
 ];
 
 export function SidebarNav() {
