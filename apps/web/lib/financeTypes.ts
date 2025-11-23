@@ -95,3 +95,50 @@ export type FinanceWorkloadView = {
   total_approval_days: number;
   total_days: number;
 };
+
+// Month-End Closing Hierarchy types
+export type MonthCloseActivityType = 'preparation' | 'review' | 'approval';
+
+export type MonthCloseTaskCategory = {
+  id: string;
+  code: string | null;
+  name: string;
+  sort_order: number;
+  created_at: string;
+};
+
+export type MonthCloseTask = {
+  id: string;
+  category_id: string;
+  title: string;
+  description: string | null;
+  sort_order: number;
+  created_at: string;
+};
+
+export type MonthCloseTaskActivity = {
+  id: string;
+  task_id: string;
+  activity_type: MonthCloseActivityType;
+  employee_code: string;
+  relative_day_offset: number | null;
+  target_due_date: string | null;
+  created_at: string;
+};
+
+export type MonthCloseHierarchyView = {
+  category_code: string | null;
+  category_name: string;
+  category_sort: number;
+  task_id: string;
+  task_title: string;
+  task_description: string | null;
+  task_sort: number;
+  activity_id: string;
+  activity_type: MonthCloseActivityType;
+  employee_code: string;
+  employee_name: string | null;
+  relative_day_offset: number | null;
+  target_due_date: string | null;
+  status: 'overdue' | 'upcoming' | 'future';
+};

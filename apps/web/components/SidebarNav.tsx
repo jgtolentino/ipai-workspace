@@ -7,7 +7,8 @@ const navItems = [
   { href: "/", label: "Workspace" },
   { href: "/dashboard", label: "Portfolio Dashboard" },
   { href: "/projects", label: "Projects" },
-  { href: "/finance", label: "Finance" }
+  { href: "/finance", label: "Finance" },
+  { href: "/finance/month-close", label: "Month-End Closing" }
 ];
 
 export function SidebarNav() {

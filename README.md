@@ -43,6 +43,12 @@ The Finance module provides comprehensive financial operations management for TB
 - **Monthly Task Matrix** - Task assignments with prep/review/approval tracking
 - **Workload Visualization** - ECharts bar charts showing team capacity
 - **Status Alerts** - Automatic overdue and upcoming filing notifications
+- **Month-End Closing** - Hierarchical task management (Category → Task → Activity)
+  - Gantt timeline view with prep/review/approval activities
+  - 4 major categories: Initial & Compliance, Accruals & Amortization, WIP, Final Adjustments
+  - Relative day offsets for template-based scheduling
+  - Real-time status tracking (overdue/upcoming/future)
+  - Detailed task descriptions with responsible parties
 
 ### Coming Soon
 
@@ -98,6 +104,10 @@ psql "$DATABASE_URL" -f db/seed.sql
 # Apply Finance extension
 psql "$DATABASE_URL" -f db/finance_schema.sql
 psql "$DATABASE_URL" -f db/finance_seed.sql
+
+# Apply Month-End Closing hierarchy
+psql "$DATABASE_URL" -f db/finance_hierarchy_schema.sql
+psql "$DATABASE_URL" -f db/finance_hierarchy_seed.sql
 ```
 
 ### 3. Configure Environment
@@ -163,12 +173,13 @@ ipai-workspace/
 
 ## Key Pages
 
-| Route          | Description                                   |
-| -------------- | --------------------------------------------- |
-| `/`            | Workspace overview / landing page             |
-| `/dashboard`   | Portfolio dashboard with ECharts scatter plot |
-| `/projects`    | Projects list with budget tracking            |
-| `/finance`     | Finance workspace with BIR calendar & workload charts |
+| Route                   | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `/`                     | Workspace overview / landing page                    |
+| `/dashboard`            | Portfolio dashboard with ECharts scatter plot        |
+| `/projects`             | Projects list with budget tracking                   |
+| `/finance`              | Finance workspace with BIR calendar & workload       |
+| `/finance/month-close`  | Month-end closing Gantt timeline & task hierarchy    |
 
 ---
 
@@ -195,7 +206,14 @@ Finance entities:
 - **bir_process_steps** - BIR filing process workflow steps
 - **finance_monthly_tasks** - Monthly task assignments with workload tracking
 
-View `db/schema.sql` and `db/finance_schema.sql` for full schema details.
+Month-End Closing hierarchy:
+
+- **month_close_task_categories** - Top-level categories (I, II, III, IV)
+- **month_close_tasks** - Detailed tasks under each category
+- **month_close_task_activities** - Prep/review/approval activities with assignments
+- **v_month_close_task_hierarchy** - Flattened view with status calculation
+
+View `db/schema.sql`, `db/finance_schema.sql`, and `db/finance_hierarchy_schema.sql` for full schema details.
 
 ---
 
@@ -281,6 +299,30 @@ Returns all monthly finance tasks with assignments.
 **GET** `/api/finance/framework`
 
 Returns the logical framework hierarchy.
+
+**GET** `/api/finance/month-close`
+
+Returns month-end closing task hierarchy with status tracking.
+
+**Response:**
+```json
+{
+  "hierarchy": [
+    {
+      "category_code": "I",
+      "category_name": "Initial & Compliance",
+      "task_id": "uuid",
+      "task_title": "Payroll Processing & Tax Provision",
+      "activity_type": "preparation",
+      "employee_code": "RIM",
+      "employee_name": "Rey Meran",
+      "target_due_date": "2025-10-24",
+      "relative_day_offset": -7,
+      "status": "upcoming"
+    }
+  ]
+}
+```
 
 ---
 
