@@ -1,0 +1,73 @@
+name: ui-storybook-ci
+
+on:
+  pull_request:
+    paths:
+      - "apps/storybook/**"
+      - "packages/**"
+      - ".github/workflows/ui-storybook-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/storybook/**"
+      - "packages/**"
+      - ".github/workflows/ui-storybook-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install root deps
+        run: |
+          set -euo pipefail
+          npm ci || npm install
+
+      - name: Install storybook deps
+        working-directory: apps/storybook
+        run: |
+          set -euo pipefail
+          npm ci || npm install
+
+      - name: Build Storybook
+        working-directory: apps/storybook
+        run: |
+          set -euo pipefail
+          npm run build-storybook || npx storybook build
+
+      - name: Install Playwright browsers
+        working-directory: apps/storybook
+        run: |
+          set -euo pipefail
+          npx playwright install --with-deps chromium
+
+      - name: A11y checks (test-storybook)
+        working-directory: apps/storybook
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          npm run test-storybook || npx test-storybook --browsers chromium
+
+      - name: Upload Storybook artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-static
+          path: apps/storybook/storybook-static
+          if-no-files-found: error
+          retention-days: 14
